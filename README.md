@@ -8,7 +8,7 @@ This project pulls Docker image names, saves each image as a downloadable archiv
 2. Runs `docker pull` for each image.
 3. Runs `docker save` and stores the result as a `.tar.gz` archive.
 4. Writes a manifest with the created files.
-5. Uploads the archives as a GitHub Actions artifact in the workflow.
+5. Publishes the archives as a GitHub Release asset in the workflow.
 
 ## Local usage
 
@@ -35,6 +35,7 @@ The repository includes a manual workflow:
 - `.github/workflows/download-images.yml`
 
 By default it downloads `hello-world` so you can smoke-test the workflow quickly.
+Each manual run creates a release named `Docker Image Archives <run number>` and uploads the archives there.
 
 ## Notes
 

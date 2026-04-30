@@ -12,6 +12,9 @@ on:
         required: false
         default: "downloads"
 
+permissions:
+  contents: write
+
 jobs:
   download:
     runs-on: ubuntu-latest
@@ -34,8 +37,11 @@ jobs:
             --output-dir "${{ inputs.output_dir }}" \
             "${{ inputs.images }}"
 
-      - name: Upload archives
-        uses: actions/upload-artifact@v4
+      - name: Create release with archives
+        uses: softprops/action-gh-release@v2
         with:
-          name: docker-image-archives
-          path: ${{ inputs.output_dir }}
+          tag_name: docker-images-${{ github.run_id }}
+          name: Docker Image Archives ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ inputs.output_dir }}/*
+          generate_release_notes: true
