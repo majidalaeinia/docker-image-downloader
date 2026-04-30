@@ -1,0 +1,41 @@
+name: Download Docker Images
+
+on:
+  workflow_dispatch:
+    inputs:
+      images:
+        description: "Docker image names separated by comma, space, or newline"
+        required: true
+        default: "hello-world"
+      output_dir:
+        description: "Output directory for archives"
+        required: false
+        default: "downloads"
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install package
+        run: python -m pip install -e .
+
+      - name: Show docker version
+        run: docker --version
+
+      - name: Download images
+        run: |
+          docker-image-downloader \
+            --output-dir "${{ inputs.output_dir }}" \
+            "${{ inputs.images }}"
+
+      - name: Upload archives
+        uses: actions/upload-artifact@v4
+        with:
+          name: docker-image-archives
+          path: ${{ inputs.output_dir }}
