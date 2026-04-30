@@ -7,6 +7,10 @@ on:
         description: "Docker image names separated by comma, space, or newline"
         required: true
         default: "hello-world"
+      platforms:
+        description: "Target platforms separated by comma, space, or newline"
+        required: false
+        default: "linux/amd64,linux/arm64"
       output_dir:
         description: "Output directory for archives"
         required: false
@@ -35,6 +39,7 @@ jobs:
         run: |
           docker-image-downloader \
             --output-dir "${{ inputs.output_dir }}" \
+            --platforms "${{ inputs.platforms }}" \
             "${{ inputs.images }}"
 
       - name: Create release with archives

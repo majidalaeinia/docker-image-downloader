@@ -12,6 +12,7 @@ from pathlib import Path
 @dataclass(frozen=True)
 class DownloadedImage:
     image: str
+    platform: str
     archive: str
     bytes_written: int
 
@@ -22,8 +23,14 @@ def normalize_image_name(image: str) -> str:
     return cleaned or "image"
 
 
-def archive_name_for(image: str) -> str:
-    return f"{normalize_image_name(image)}.tar.gz"
+def normalize_platform_name(platform: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", platform.strip())
+    cleaned = cleaned.strip("._-")
+    return cleaned or "platform"
+
+
+def archive_name_for(image: str, platform: str) -> str:
+    return f"{normalize_image_name(image)}__{normalize_platform_name(platform)}.tar.gz"
 
 
 def ensure_docker_available() -> None:
@@ -35,8 +42,8 @@ def ensure_docker_available() -> None:
         raise RuntimeError(f"docker CLI is not working: {exc.stderr or exc.stdout}") from exc
 
 
-def pull_image(image: str) -> None:
-    subprocess.run(["docker", "pull", image], check=True)
+def pull_image(image: str, platform: str) -> None:
+    subprocess.run(["docker", "pull", "--platform", platform, image], check=True)
 
 
 def save_image(image: str, destination: Path) -> int:
@@ -52,11 +59,16 @@ def save_image(image: str, destination: Path) -> int:
     return destination.stat().st_size
 
 
-def download_image(image: str, output_dir: Path) -> DownloadedImage:
-    pull_image(image)
-    archive = output_dir / archive_name_for(image)
+def download_image(image: str, platform: str, output_dir: Path) -> DownloadedImage:
+    pull_image(image, platform)
+    archive = output_dir / archive_name_for(image, platform)
     bytes_written = save_image(image, archive)
-    return DownloadedImage(image=image, archive=archive.name, bytes_written=bytes_written)
+    return DownloadedImage(
+        image=image,
+        platform=platform,
+        archive=archive.name,
+        bytes_written=bytes_written,
+    )
 
 
 def write_manifest(items: list[DownloadedImage], output_dir: Path) -> Path:
@@ -66,4 +78,3 @@ def write_manifest(items: list[DownloadedImage], output_dir: Path) -> Path:
     }
     manifest_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest_path
-
