@@ -40,6 +40,19 @@ By default it downloads `hello-world` so you can smoke-test the workflow quickly
 Each manual run creates a release named `Docker Image Archives <run number>` and uploads the archives there.
 The workflow defaults to `linux/amd64,linux/arm64` and lets you add more platforms when needed.
 
+## Docker Hub login (optional)
+
+Use this to pull private images or to avoid Docker Hub pull limits.
+
+1. In Docker Hub, go to Account settings > Personal access tokens and create a token with read access.
+2. In your GitHub repository, open **Settings > Secrets and variables > Actions**.
+3. On the **Secrets** tab, click **New repository secret** and add two secrets:
+   - `DOCKERHUB_USERNAME`: your Docker Hub user name.
+   - `DOCKERHUB_TOKEN`: the access token from step 1 (use a token, not your password).
+4. Run the workflow again. If `DOCKERHUB_USERNAME` is set, the workflow runs `docker login` before it downloads the images. If it is not set, the login step is skipped.
+
+Never write the user name or token in the workflow file or in the code.
+
 ## Notes
 
 1. The archives are saved as `.tar.gz` files.
